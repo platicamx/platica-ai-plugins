@@ -6,7 +6,16 @@ Google and Meta register hosted Platic MCP endpoints in their developer consoles
 
 1. In Google Connected Console, open the Platic connected app and choose an **MCP server** connection. For a new registration, confirm the category first. Google uses it to determine required capabilities.
 2. Enter `https://api.platic.ai/mcp/google` as the server endpoint. Configure the OAuth connection using Platic's protected-resource and authorization-server metadata and the redirect URI shown in the console. Follow Google's domain verification and tester steps.
-3. After deployment, use a test account authorized for a controlled workspace and sync its tools. In Gemini Apps Developer Mode, try finding a known contact, inspecting a service case and checking a campaign report. Verify that a second, unauthorized workspace cannot be accessed. Before submitting the version for review, inspect its synced tools and example prompts. Google takes a new snapshot when you sync.
+3. After deployment, sync the server in Google Connected Console. The candidate has 112 tools, including 45 reads and 67 actions that require write access. Independently check the deployed tool list, annotations and example prompts against the console's new snapshot before submitting it.
+
+### Verify both grants in Gemini Apps Developer Mode
+
+Use a reviewer account with permission to edit one synthetic inbox conversation in a test workspace. Prepare an existing test tag that the conversation does not have. Supply the reviewer with the workspace, conversation and tag identifiers through the console's tester instructions.
+
+1. **Read with the default grant.** Start a fresh connection with the default `platica:read` scope. Use `get_conversation_v2` to read the test conversation and record its current tags. Use `list_tags` to find the test tag. Other sample lookups include a known contact, a service case and a campaign report. Verify that a lookup in a second test workspace outside the account's access is denied.
+2. **Prove the write is denied.** With the same grant, ask Gemini to apply the test tag to that conversation using `add_conversation_tags`. Check the tool error for `INSUFFICIENT_SCOPE` and read the conversation again to confirm its tags are unchanged. If Gemini offers reauthorization before calling the tool, record that separately. The denial check requires a tool result from the read-only grant.
+3. **Authorize and confirm one change.** Start a fresh OAuth authorization for the same account and resource, explicitly request `platica:read platica:write`, and approve the grant. Ask Gemini to show the workspace, conversation and exact tag before adding it. Confirm the add, inspect the tool result and read the conversation again to verify that only the test tag was added.
+4. **Undo and verify.** Ask Gemini to remove that same tag with `remove_conversation_tags`. Confirm the workspace, conversation and tag before removal. Read the conversation once more and compare its tags with the original set. Record the denied call, successful add and restored state in the review evidence.
 
 [Google Connected Console](https://connected.google.com/) · [Register, test and publish a connected app](https://developers.google.com/connected-apps/gpc/perform-the-steps) · [Gemini Apps Developer Mode](https://developers.google.com/connected-apps/mcp/dev-mode)
 
