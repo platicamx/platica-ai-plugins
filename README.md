@@ -1,10 +1,10 @@
 # platica-ai-plugins
 
-Official source for **platic**, the Platica plugin for ChatGPT, Codex, Cursor, Claude, and Grok Build.
+Official source for **Platic**, the workspace plugin for ChatGPT, Codex, Cursor, Claude, and Grok Build.
 
-Connect your Platica account to work with conversations, clients, templates, campaigns, AI agents, public comments and usage. Messages, changes and deletions happen only when you explicitly request them, using your existing workspace permissions. Each user signs in through OAuth.
+Connect your Platic account to work with conversations, clients, templates, campaigns, AI agents, public comments and usage. Messages, changes and deletions happen only when you explicitly request them, using your existing workspace permissions. Each user signs in through OAuth.
 
-Every package connects to `https://api.platica.mx/mcp/apps`, the endpoint for app directories. For the initial directory review, it leaves out custom tool discovery/connections, generic service messages, agent execution/delegation, webhook administration, moderation, private replies, knowledge updates/reprocessing and search/export. Those operations remain available in the Platica dashboard. The full catalog at `https://api.platica.mx/mcp` stays available to anyone who adds it by hand as a custom connector.
+The ChatGPT 1.2.0 release candidate targets `https://api.platic.ai/mcp/chatgpt`. OpenAI approved 1.1.9 against `https://api.platica.mx/mcp/apps`. Coordinate the URL change with OpenAI before submitting the candidate. The current Cursor, Claude and Grok packages still use the shared `/mcp/apps` endpoint. Manual installations can use the general MCP at `https://api.platic.ai/mcp`. Each endpoint advertises its own tools.
 
 ## Cursor
 
@@ -21,13 +21,13 @@ Reload Cursor, enable the plugin, and connect your Platica account through OAuth
 
 ## ChatGPT and Codex
 
-The plugin package lives in `chatgpt/`. To build the upload ZIP, run:
+The plugin package lives in `chatgpt/`. Build the candidate from this repository root with Node.js:
 
 ```sh
 npm run zip:chatgpt
 ```
 
-The output is `dist/platic-chatgpt.zip`, containing the manifest, MCP configuration, `use-platica` skill, icon, and license. The internal package name is `platic-apps`, matching the new OpenAI registration at `/mcp/apps`; the display name remains **platic**. Upload updates to that registration, not the older one bound to `/mcp`.
+The build validates the manifest, OAuth configuration, onboarding skill and archive contents, then writes `dist/platic-chatgpt.zip`. It contains `plugin.json`, `mcp.json`, `skills/use-platica/SKILL.md`, `assets/platic.png` and `LICENSE`. Upload updates to the existing **platic-apps** registration. The candidate uses **Platic** as its display name.
 
 ## Claude
 
@@ -39,19 +39,28 @@ The plugin lives in `grok/` (`.grok-plugin/plugin.json`, `.mcp.json`, skill, REA
 
 ## Muse
 
-Muse connects to the MCP server directly, with no package in this repository.
+Muse connects directly to the MCP server. Its existing submission uses the shared directory endpoint.
 
 ## Release order
 
-Deploy the matching `platica-api` directory-profile filter before uploading a new version or recording its walkthrough. Then reconnect the demo account if needed and run Rescan on `/mcp/apps`. The ChatGPT review cases (five positive, three negative) use the TestPlugins demo workspace. The generic service-message tool is not required by them. Package validation and local API tests do not prove OpenAI approval.
+1. Create a draft from the ZIP in the existing OpenAI registration to review the imported English listing, skills and eight test cases. Record the candidate version shown in the portal.
+2. Prepare a dedicated review account with access only to the controlled **TestPlugins** workspace in production. Seed an agent named **Review Agent** with exact versions **v1** and **v2**, publish v2, and save completed runs of **Review Suite** for both versions. Include a known difference between versions. Provide a controlled WhatsApp channel, the approved **test_welcome_message** template and a unique contact named **Review Recipient** whose number the team controls.
+3. Deploy `agents-service` with guarded publication and saved evaluation history, then deploy the candidate catalog in `platica-api`. Verify the production OAuth resource metadata and complete a fresh connection to `https://api.platic.ai/mcp/chatgpt` using the dedicated account. Compare the full authenticated `tools/list` with the candidate catalog. Run `npm run validate:chatgpt -- --catalog path/to/tools-list.json` to check the review cases against that response. Publish the updated privacy and support pages on `platic.ai` and notify users by email and in the app before the revised terms take effect.
+4. Coordinate the registered MCP URL change with OpenAI support. Reconnect the review account in the portal, run Rescan and compare its tools with the production catalog. Run the five positive and three negative cases in ChatGPT against **TestPlugins** in production. Verify the single intended WhatsApp send, unchanged run history after estimating, and unchanged publication after comparing. Record the English walkthrough and enter the reviewer access details in the private form.
+5. Exercise the advertised agent writes in an isolated demo agent. Verify that draft edits leave the published version unchanged. With automatic evaluations off, explicitly approve an exact version, publish it and verify its ID, then verify a rollback to a previously published version. With automatic evaluations on, verify rejection leaves the publication and run history unchanged. Check that scenario and suite preparation starts no evaluation.
+6. Submit the candidate after resolving the required checks. After approval, publish the selected version and verify a fresh installation.
+
+[OpenAI submission and endpoint migration guide](https://developers.openai.com/plugins/deploy/submission)
 
 ## Development
 
-Each platform has its own package folder: `chatgpt/`, `cursor/` (catalog in `.cursor-plugin/marketplace.json`), `claude/` and `grok/`. Keep the shared skill, icon, license and version consistent across them.
+Each platform has its own package folder: `chatgpt/`, `cursor/` (catalog in `.cursor-plugin/marketplace.json`), `claude/` and `grok/`. Manage the release version, MCP endpoint and onboarding instructions independently for each marketplace. The expected endpoint for each package is in `scripts/package-files.mjs`.
 
 Validate the packages and run the tests before opening a pull request:
 
 ```sh
+npm run validate:chatgpt
+npm run test:chatgpt
 npm run validate:cursor
 npm run test:cursor
 npm run validate:directories
@@ -61,13 +70,13 @@ These checks validate the package structure. To check account access and tools, 
 
 ## Support and license
 
-- [MCP documentation](https://docs.platica.mx/mcp/bienvenida)
+- [MCP documentation](https://docs.platic.ai/mcp)
 - [Issues](https://github.com/platicamx/platica-ai-plugins/issues)
 
 | Language | Privacy | Terms | Support |
 | --- | --- | --- | --- |
-| English | [Privacy notice](https://platica.mx/en/privacy) | [Terms and conditions](https://platica.mx/en/terms-and-conditions) | [Support](https://platica.mx/en/support) |
-| Português | [Aviso de privacidade](https://platica.mx/pt/privacidade) | [Termos e condições](https://platica.mx/pt/termos-e-condicoes) | [Suporte](https://platica.mx/pt/suporte) |
+| English | [Privacy notice](https://platic.ai/privacy) | [Terms and conditions](https://platic.ai/terms-and-conditions) | [Support](https://platic.ai/support) |
+| Português | [Aviso de privacidade](https://platic.ai/pt/privacidade) | [Termos e condições](https://platic.ai/pt/termos-e-condicoes) | [Suporte](https://platic.ai/pt/suporte) |
 | Español | [Aviso de privacidad](https://platica.mx/privacidad) | [Términos y condiciones](https://platica.mx/terminos-y-condiciones) | [Soporte](https://platica.mx/soporte) |
 
 The source is licensed under [MIT](LICENSE). Platica retains rights to its name and brand assets.

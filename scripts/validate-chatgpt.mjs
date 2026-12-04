@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { endpoints, validateOnboardingSkill, validatePackageFiles } from "./package-files.mjs";
+
+export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const chatgptFiles = [
+  "plugin.json", "mcp.json", "skills/use-platica/SKILL.md", "assets/platic.png", "LICENSE",
+];
+
+const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+
+export function validateChatgpt(repositoryRoot = root, catalog) {
+  const base = join(repositoryRoot, "chatgpt");
+  validatePackageFiles(base, chatgptFiles);
+  const manifest = json(join(base, "plugin.json"));
+  const extension = manifest.extensions["com.openai"];
+  const info = extension.interface;
+  assert.equal(manifest.name, "platic-apps");
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(manifest.homepage, "https://platic.ai/");
+  assert.equal(manifest.author.url, manifest.homepage);
+  assert.equal(info.websiteURL, manifest.homepage);
+  assert.equal(info.supportURL, "https://platic.ai/support");
+  assert.equal(info.privacyPolicyURL, "https://platic.ai/privacy");
+  assert.equal(info.termsOfServiceURL, "https://platic.ai/terms-and-conditions");
+  assert(info.shortDescription.trim() && [...info.shortDescription].length <= 30, "Subtitle must be 1–30 characters");
+  assert(info.longDescription.trim() && info.displayName.trim() && info.developerName.trim() && info.category.trim());
+  assert(info.capabilities.length > 0 && info.capabilities.length <= 20);
+  assert(info.defaultPrompt.length > 0 && info.defaultPrompt.every((prompt) => prompt.trim()));
+  assert.equal(info.logo, "./assets/platic.png");
+  assert.equal(info.composerIcon, info.logo);
+  const logo = readFileSync(join(base, info.logo));
+  assert.equal(logo.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(logo.readUInt32BE(16), 512);
+  assert.equal(logo.readUInt32BE(20), 512);
+  assert.equal(manifest.license, "MIT");
+  assert(readFileSync(join(base, "LICENSE")).equals(readFileSync(join(repositoryRoot, "LICENSE"))));
+  assert.equal(extension.onboardingSkill, "./skills/use-platica/SKILL.md");
+  validateOnboardingSkill(base, endpoints.chatgpt);
+
+  assert.deepEqual(json(join(base, "mcp.json")), {
+    $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+    mcpServers: {
+      platica: {
+        type: "streamable-http",
+        url: endpoints.chatgpt,
+        extensions: { "com.openai": { auth: { type: "oauth", client: { mode: "dcr" } } } },
+      },
+    },
+  }, "ChatGPT requires the dedicated remote endpoint and OAuth DCR");
+
+  const review = extension.review;
+  assert(!Object.hasOwn(review, "test_credentials") && !Object.hasOwn(review, "reviewer_instructions"),
+    "Reviewer access belongs in the private submission form");
+  assert(extension.publication.release_notes.trim());
+  const { positive, negative } = review.test_cases;
+  assert.equal(positive.length, 5, "Expected five positive review cases");
+  assert.equal(negative.length, 3, "Expected three negative review cases");
+  for (const item of [...positive, ...negative]) {
+    assert(item.description.trim() && item.prompt.trim() && item.expected_behavior.trim(), "Incomplete review case");
+  }
+
+  const names = new Set();
+  for (const item of positive) {
+    for (const entry of item.tools_triggered.split(",")) {
+      const name = entry.trim();
+      assert.match(name, /^[a-z][a-z_0-9]*$/, "Use tool identifiers in tools_triggered");
+      names.add(name);
+    }
+  }
+  if (catalog !== undefined) {
+    const tools = catalog.result?.tools ?? catalog.tools;
+    assert(Array.isArray(tools) && tools.length, "Expected a non-empty tools/list result");
+    assert(!catalog.result?.nextCursor && !catalog.nextCursor, "Collect the full tools/list before validating");
+    const available = new Set(tools.map((tool) => tool.name));
+    for (const name of names) assert(available.has(name), `Review tool missing from the candidate catalog: ${name}`);
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  assert(args.length === 0 || (args.length === 2 && args[0] === "--catalog"), "Usage: validate-chatgpt.mjs [--catalog tools-list.json]");
+  validateChatgpt(root, args.length ? json(args[1]) : undefined);
+  console.log(args.length ? "ChatGPT package and review tool references verified." : "ChatGPT package verified.");
+}

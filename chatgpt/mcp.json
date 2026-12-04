@@ -3,7 +3,7 @@
   "mcpServers": {
     "platica": {
       "type": "streamable-http",
-      "url": "https://api.platica.mx/mcp/apps",
+      "url": "https://api.platic.ai/mcp/chatgpt",
       "extensions": {
         "com.openai": {
           "auth": {
