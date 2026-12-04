@@ -2,13 +2,17 @@ import assert from "node:assert/strict";
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Each entry is the URL that package is meant to connect to for its release.
+// Independent release targets. The reviewed 1.1.9 packages use the original resource.
 export const endpoints = {
   chatgpt: "https://api.platic.ai/mcp/chatgpt",
-  cursor: "https://api.platica.mx/mcp/apps",
-  claude: "https://api.platica.mx/mcp/apps",
-  grok: "https://api.platica.mx/mcp/apps",
+  cursor: "https://api.platic.ai/mcp/cursor",
+  claude: "https://api.platic.ai/mcp/claude",
+  grok: "https://api.platic.ai/mcp/grok",
 };
+
+export function directoryEndpoint(platform, version) {
+  return version === "1.1.9" ? "https://api.platica.mx/mcp/apps" : endpoints[platform];
+}
 
 export function validatePackageFiles(root, expected) {
   const found = [];

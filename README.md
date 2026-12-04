@@ -4,7 +4,7 @@ Official source for **Platic**, the workspace plugin for ChatGPT, Codex, Cursor,
 
 Connect your Platic account to work with conversations, clients, templates, campaigns, AI agents, public comments and usage. Messages, changes and deletions happen only when you explicitly request them, using your existing workspace permissions. Each user signs in through OAuth.
 
-The ChatGPT 1.2.0 release candidate targets `https://api.platic.ai/mcp/chatgpt`. OpenAI approved 1.1.9 against `https://api.platica.mx/mcp/apps`. Coordinate the URL change with OpenAI before submitting the candidate. The current Cursor, Claude and Grok packages still use the shared `/mcp/apps` endpoint. Manual installations can use the general MCP at `https://api.platic.ai/mcp`. Each endpoint advertises its own tools.
+Each package declares its hosted MCP endpoint in its platform folder. Inspect the [ChatGPT configuration](chatgpt/mcp.json), [Claude configuration](claude/.mcp.json), [Cursor configuration](cursor/mcp.json) or [Grok Build configuration](grok/.mcp.json) for the version you are installing. Manual connections use https://api.platic.ai/mcp.
 
 ## Cursor
 
@@ -20,6 +20,8 @@ npm run install:cursor
 Reload Cursor, enable the plugin, and connect your Platica account through OAuth.
 
 ## ChatGPT and Codex
+
+ChatGPT 1.2.0 targets `https://api.platic.ai/mcp/chatgpt`. OpenAI approved 1.1.9 against `https://api.platica.mx/mcp/apps`. Coordinate the registered URL change with OpenAI support.
 
 The plugin package lives in `chatgpt/`. Build the candidate from this repository root with Node.js:
 
@@ -39,7 +41,7 @@ The plugin lives in `grok/` (`.grok-plugin/plugin.json`, `.mcp.json`, skill, REA
 
 ## Muse
 
-Muse connects directly to the MCP server. Its existing submission uses the shared directory endpoint.
+Muse connects to the MCP server directly, with no package in this repository.
 
 ## Release order
 
