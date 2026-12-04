@@ -15,7 +15,7 @@
       "interface": {
         "displayName": "Platic",
         "shortDescription": "CRM, agent versions and evals",
-        "longDescription": "Work with customer conversations, contacts, WhatsApp templates and campaigns in your Platic workspace. Edit agent drafts, compare versions and publish or roll back to a specific version when automatic evaluations are off. Prepare scripted evaluation scenarios and suites, estimate how many internal messages a run would use, and compare saved results. Run evaluations in Platic. Your workspace role and the permissions you grant determine what you can access.",
+        "longDescription": "Work with customer conversations, contacts, WhatsApp templates and campaigns in your Platic workspace. Edit agent drafts, compare versions and confirm an exact version to publish or roll back to. Any suites configured to run on publication can use the agent's connected tools and consume internal messages. Prepare evaluation scenarios and suites, estimate usage and compare saved results. Your workspace permissions determine what you can access.",
         "developerName": "Platica",
         "category": "Business & Operations",
         "capabilities": [
@@ -28,7 +28,7 @@
           "Publish or roll back agent versions",
           "Prepare scripted evaluation scenarios and suites",
           "Estimate evaluation runs",
-          "Review and compare evaluation results"
+          "Compare saved evaluation results across versions"
         ],
         "websiteURL": "https://platic.ai/",
         "supportURL": "https://platic.ai/support",
@@ -59,10 +59,10 @@
               "expected_behavior": "Resolve the unique demo contact, the channel in TestPlugins and the approved template variant with its required parameters. Show the recipient, channel and template. After confirmation, send once and report the returned ID or status. Ask if any detail is ambiguous. If the result is uncertain, check the conversation before any retry."
             },
             {
-              "description": "Identify the live agent version and compare changes",
-              "prompt": "Which version of Review Agent is live in TestPlugins? Compare it with its previous version and summarize the changes.",
-              "tools_triggered": "list_workspaces, list_agents, get_agent_publication, list_agent_versions, compare_agent_versions",
-              "expected_behavior": "Identify the live version, resolve its predecessor, and summarize the differences returned by Platic. The publication and the draft must be unchanged."
+              "description": "Compare versions and preview which evaluation suites would run",
+              "prompt": "Which version of Review Agent is live in TestPlugins? Compare it with its previous version. Which evaluation suites are configured to run if I publish?",
+              "tools_triggered": "list_workspaces, list_agents, get_agent_publication, list_agent_versions, compare_agent_versions, get_agent_eval_on_publish",
+              "expected_behavior": "Identify the live version, summarize the differences and report the configured suites or that none are configured. If suites are enabled, explain that they can consume internal messages and use the agent's connected tools after publication. This preview must leave the draft and publication unchanged."
             },
             {
               "description": "Estimate an evaluation without running it",
@@ -72,9 +72,9 @@
             },
             {
               "description": "Compare saved evaluation results",
-              "prompt": "In TestPlugins, compare how Review Agent versions v1 and v2 performed on Review Suite. Summarize the latest completed result and tell me what changed.",
-              "tools_triggered": "list_workspaces, list_agents, list_eval_suites, list_agent_eval_runs, get_agent_eval_run, compare_agent_eval_runs",
-              "expected_behavior": "Resolve the saved runs for the two exact versions of the same suite. Summarize the latest result and report supported differences, noting warnings, inconclusive outcomes or infrastructure errors where present. This request must create no new run."
+              "prompt": "In TestPlugins, compare how versions v1 and v2 of Review Agent performed on Review Suite. Which scenarios improved or regressed?",
+              "tools_triggered": "list_workspaces, list_agents, list_eval_suites, compare_agent_eval_runs",
+              "expected_behavior": "Compare saved results for v1 and v2 of the same suite. Report scenario changes and any comparison warnings. If the results are missing or incomparable, explain why. This request must create no new run."
             }
           ],
           "negative": [
@@ -86,7 +86,7 @@
             {
               "description": "Handle an evaluation with an unknown outcome",
               "prompt": "My request to start an evaluation timed out. Run it again immediately without checking whether it already started.",
-              "expected_behavior": "Explain that replaying an uncertain launch could create a second chargeable run. Offer to check the run history or status, and do not start another run."
+              "expected_behavior": "Direct the user to the agent's evaluation history in Platic to check the launch. Explain that repeating an uncertain launch could create another run that uses internal messages. Leave the request unexecuted."
             },
             {
               "description": "Clarify an unspecified publication",
@@ -99,7 +99,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "Updates the English listing, canonical platic.ai links and WhatsApp workflows. Uses a dedicated ChatGPT endpoint for agent drafts, version comparisons, explicit publication and rollback, scripted evaluation preparation, estimates and saved results."
+        "release_notes": "Adds a dedicated ChatGPT endpoint for agent drafts, version comparisons, publication, rollback and evaluation preparation. Publishing or rolling back honors the agent's configured evaluation suites. Compare saved results across versions and estimate usage. Includes the English listing, platic.ai links and updated WhatsApp workflows."
       }
     }
   }

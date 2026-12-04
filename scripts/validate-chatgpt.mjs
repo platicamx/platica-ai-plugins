@@ -76,6 +76,12 @@ export function validateChatgpt(repositoryRoot = root, catalog) {
     assert(!catalog.result?.nextCursor && !catalog.nextCursor, "Collect the full tools/list before validating");
     const available = new Set(tools.map((tool) => tool.name));
     for (const name of names) assert(available.has(name), `Review tool missing from the candidate catalog: ${name}`);
+    // History and the cancellation pre-check can dispatch pending evaluations.
+    for (const name of ["list_agent_eval_runs", "get_agent_eval_run", "cancel_agent_eval_run"]) {
+      assert(!available.has(name), `Deferred evaluation tool in the candidate catalog: ${name}`);
+    }
+    assert.equal(available.size, tools.length, "Duplicate tool name in tools/list");
+    assert.equal(available.size, 230, "Expected 230 tools in the ChatGPT 1.2.0 candidate catalog");
   }
 }
 
