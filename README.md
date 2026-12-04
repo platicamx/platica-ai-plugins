@@ -1,10 +1,10 @@
 # platica-ai-plugins
 
-Official source for **platic**, the Platica plugin for ChatGPT, Codex, Cursor, Claude, and Grok Build.
+Official source for **Platic**, the workspace plugin for ChatGPT, Codex, Cursor, Claude, and Grok Build.
 
-Connect your Platica account to work with conversations, clients, templates, campaigns, AI agents, public comments and usage. Messages, changes and deletions happen only when you explicitly request them, using your existing workspace permissions. Each user signs in through OAuth.
+Connect your Platic account to work with conversations, clients, templates, campaigns, AI agents, public comments and usage. Messages, changes and deletions happen only when you explicitly request them, using your existing workspace permissions. Each user signs in through OAuth.
 
-Every package connects to `https://api.platica.mx/mcp/apps`, the endpoint for app directories. For the initial directory review, it leaves out custom tool discovery/connections, generic service messages, agent execution/delegation, webhook administration, moderation, private replies, knowledge updates/reprocessing and search/export. Those operations remain available in the Platica dashboard. The full catalog at `https://api.platica.mx/mcp` stays available to anyone who adds it by hand as a custom connector.
+Each package declares its hosted MCP endpoint in its platform folder. Inspect the [ChatGPT configuration](chatgpt/mcp.json), [Claude configuration](claude/.mcp.json), [Cursor configuration](cursor/mcp.json) or [Grok Build configuration](grok/.mcp.json) for the version you are installing. Manual connections use https://api.platic.ai/mcp.
 
 ## Cursor
 
@@ -17,7 +17,7 @@ npm run validate:cursor
 npm run install:cursor
 ```
 
-Reload Cursor, enable the plugin, and connect your Platica account through OAuth.
+Reload Cursor, enable the plugin, and connect your Platic account through OAuth.
 
 ## ChatGPT and Codex
 
@@ -31,15 +31,15 @@ The output is `dist/platic-chatgpt.zip`, containing the manifest, MCP configurat
 
 ## Claude
 
-The plugin bundle lives in `claude/` (`.claude-plugin/plugin.json`, `.mcp.json`, skill, README, license). Claude also lists the server itself as an MCP connector.
+Install the [Claude package](claude/README.md) in Claude Code or configure the hosted MCP connector for Claude.
 
 ## Grok Build
 
-The plugin lives in `grok/` (`.grok-plugin/plugin.json`, `.mcp.json`, skill, README, license, logo). It is listed through the xAI plugin marketplace.
+Try the [Grok Build package](grok/README.md) locally. Catalog distribution uses an index entry pinned to a public repository commit.
 
-## Muse
+## Google Connected Apps and Meta Muse
 
-Muse connects to the MCP server directly, with no package in this repository.
+These directories register a hosted MCP server. The [Google and Muse setup guide](docs/connected-directories.md) lists each candidate endpoint, the official console and steps for authorized testing.
 
 ## Release order
 
@@ -47,7 +47,7 @@ Deploy the matching `platica-api` directory-profile filter before uploading a ne
 
 ## Development
 
-Each platform has its own package folder: `chatgpt/`, `cursor/` (catalog in `.cursor-plugin/marketplace.json`), `claude/` and `grok/`. Keep the shared skill, icon, license and version consistent across them.
+Each platform has its own package folder: `chatgpt/`, `cursor/` (catalog in `.cursor-plugin/marketplace.json`), `claude/` and `grok/`. Manage the release version, MCP endpoint and onboarding instructions independently for each marketplace. The expected endpoint for each package is in `scripts/package-files.mjs`.
 
 Validate the packages and run the tests before opening a pull request:
 
@@ -55,19 +55,20 @@ Validate the packages and run the tests before opening a pull request:
 npm run validate:cursor
 npm run test:cursor
 npm run validate:directories
+npm run test:directories
 ```
 
 These checks validate the package structure. To check account access and tools, connect the plugin in the target application and try it with a test account.
 
 ## Support and license
 
-- [MCP documentation](https://docs.platica.mx/mcp/bienvenida)
+- [MCP documentation](https://docs.platic.ai/mcp)
 - [Issues](https://github.com/platicamx/platica-ai-plugins/issues)
 
 | Language | Privacy | Terms | Support |
 | --- | --- | --- | --- |
-| English | [Privacy notice](https://platica.mx/en/privacy) | [Terms and conditions](https://platica.mx/en/terms-and-conditions) | [Support](https://platica.mx/en/support) |
-| Português | [Aviso de privacidade](https://platica.mx/pt/privacidade) | [Termos e condições](https://platica.mx/pt/termos-e-condicoes) | [Suporte](https://platica.mx/pt/suporte) |
+| English | [Privacy notice](https://platic.ai/privacy) | [Terms and conditions](https://platic.ai/terms-and-conditions) | [Support](https://platic.ai/support) |
+| Português | [Aviso de privacidade](https://platic.ai/pt/privacidade) | [Termos e condições](https://platic.ai/pt/termos-e-condicoes) | [Suporte](https://platic.ai/pt/suporte) |
 | Español | [Aviso de privacidad](https://platica.mx/privacidad) | [Términos y condiciones](https://platica.mx/terminos-y-condiciones) | [Soporte](https://platica.mx/soporte) |
 
 The source is licensed under [MIT](LICENSE). Platica retains rights to its name and brand assets.
