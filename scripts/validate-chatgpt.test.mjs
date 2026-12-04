@@ -55,17 +55,18 @@ test("review coverage and portal-only fields are checked before packaging", (t) 
   assert.throws(() => validateChatgpt(directory), /private submission form/);
 });
 
-test("the 230-tool candidate snapshot covers review cases and omits deferred evaluation tools", () => {
+test("the 229-tool candidate snapshot covers review cases and omits deferred evaluation tools", () => {
   const manifest = JSON.parse(readFileSync(join(root, "chatgpt", "plugin.json"), "utf8"));
   const cases = manifest.extensions["com.openai"].review.test_cases.positive;
   const names = new Set(cases.flatMap((item) => item.tools_triggered.split(",").map((name) => name.trim())));
   const tools = Array.from(names, (name) => ({ name }));
-  const extraTools = Array.from({ length: 230 - tools.length }, (_, index) => ({ name: `fixture_tool_${index}` }));
+  const extraTools = Array.from({ length: 229 - tools.length }, (_, index) => ({ name: `fixture_tool_${index}` }));
   tools.push(...extraTools);
   assert.doesNotThrow(() => validateChatgpt(root, { result: { tools } }));
   assert.throws(() => validateChatgpt(root, { result: { tools, nextCursor: "next" } }), /full tools\/list/);
   assert.throws(() => validateChatgpt(root, { result: { tools: tools.slice(1) } }), /Review tool missing/);
-  assert.throws(() => validateChatgpt(root, { tools: tools.slice(0, -1) }), /Expected 230/);
+  assert.throws(() => validateChatgpt(root, { tools: tools.slice(0, -1) }), /Expected 229/);
+  assert.throws(() => validateChatgpt(root, { tools: [...tools.slice(0, -1), { name: "get_whatsapp_template_analytics" }] }), /enable insights/);
   for (const name of ["list_agent_eval_runs", "get_agent_eval_run", "cancel_agent_eval_run"]) {
     assert.throws(() => validateChatgpt(root, { tools: [...tools.slice(0, -1), { name }] }), /Deferred evaluation tool/);
   }

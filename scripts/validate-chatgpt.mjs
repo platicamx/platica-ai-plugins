@@ -80,8 +80,9 @@ export function validateChatgpt(repositoryRoot = root, catalog) {
     for (const name of ["list_agent_eval_runs", "get_agent_eval_run", "cancel_agent_eval_run"]) {
       assert(!available.has(name), `Deferred evaluation tool in the candidate catalog: ${name}`);
     }
+    assert(!available.has("get_whatsapp_template_analytics"), "Template analytics can enable insights on the connected Meta account");
     assert.equal(available.size, tools.length, "Duplicate tool name in tools/list");
-    assert.equal(available.size, 230, "Expected 230 tools in the ChatGPT 1.2.0 candidate catalog");
+    assert.equal(available.size, 229, "Expected 229 tools in the ChatGPT 1.2.0 candidate catalog");
   }
 }
 
