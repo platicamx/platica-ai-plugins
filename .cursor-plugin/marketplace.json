@@ -1,8 +1,8 @@
 {
   "name": "platic",
-  "owner": { "name": "Platica" },
+  "owner": { "name": "Platic" },
   "metadata": {
-    "description": "Official Platica plugins for Cursor."
+    "description": "Official Platic plugins for Cursor."
   },
   "plugins": [
     { "name": "platic", "source": "cursor" }
