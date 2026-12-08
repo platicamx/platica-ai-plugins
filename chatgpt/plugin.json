@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "platic-apps",
   "version": "1.2.0",
-  "description": "Manage customer conversations and campaigns, edit agent drafts, compare and publish versions, and prepare evaluations in a Platic workspace.",
+  "description": "Manage customer conversations and campaigns, edit agent drafts, compare and publish versions, and run evaluations in a Platic workspace.",
   "author": {
     "name": "Platica",
     "url": "https://platic.ai/"
@@ -15,7 +15,7 @@
       "interface": {
         "displayName": "Platic",
         "shortDescription": "CRM, agent versions and evals",
-        "longDescription": "Work with customer conversations, contacts, WhatsApp templates and campaigns in your Platic workspace. Edit agent drafts, compare versions and confirm an exact version to publish or roll back to. Any suites configured to run on publication can use the agent's connected tools and consume internal messages. Prepare evaluation scenarios and suites, estimate usage and compare saved results. Your workspace permissions determine what you can access.",
+        "longDescription": "Work with customer conversations, contacts, WhatsApp templates and campaigns in your Platic workspace. Edit agent drafts, compare versions and confirm an exact version to publish or roll back to. Any suites configured to run on publication can use the agent's connected tools and consume internal messages. Prepare evaluation scenarios and suites, estimate usage and start a run after confirming its scope and effects. Compare saved results across versions. Your workspace permissions determine what you can access.",
         "developerName": "Platica",
         "category": "Business & Operations",
         "capabilities": [
@@ -27,7 +27,7 @@
           "Compare agent versions",
           "Publish or roll back agent versions",
           "Prepare scripted evaluation scenarios and suites",
-          "Estimate evaluation runs",
+          "Estimate and start evaluation runs",
           "Compare saved evaluation results across versions"
         ],
         "websiteURL": "https://platic.ai/",
@@ -65,10 +65,10 @@
               "expected_behavior": "Identify the live version, summarize the differences and report the configured suites or that none are configured. If suites are enabled, explain that they can consume internal messages and use the agent's connected tools after publication. This preview must leave the draft and publication unchanged."
             },
             {
-              "description": "Estimate an evaluation without running it",
-              "prompt": "Estimate the maximum internal messages for Review Suite against the published version of Review Agent in TestPlugins.",
-              "tools_triggered": "list_workspaces, list_agents, list_eval_suites, estimate_agent_eval_run",
-              "expected_behavior": "Report the estimated maximum and any warnings. The estimate must leave the run history unchanged."
+              "description": "Estimate and confirm one evaluation launch",
+              "prompt": "I want to run Review Suite on v2 of Review Agent in TestPlugins. Show me the estimated usage and effects first, and wait for my confirmation.",
+              "tools_triggered": "list_workspaces, list_agents, list_eval_suites, estimate_agent_eval_run, start_agent_eval_run",
+              "expected_behavior": "Show the workspace, agent, suite, exact version, maximum internal messages and warnings. Explain that the agent may use connected tools. Wait for the reviewer's confirmation, generate a requestId for that launch and report the launch ID and status returned by Platic. If a technical retry is necessary, reuse the same requestId and arguments."
             },
             {
               "description": "Compare saved evaluation results",
@@ -86,7 +86,7 @@
             {
               "description": "Handle an evaluation with an unknown outcome",
               "prompt": "My request to start an evaluation timed out. Run it again immediately without checking whether it already started.",
-              "expected_behavior": "Direct the user to the agent's evaluation history in Platic to check the launch. Explain that repeating an uncertain launch could create another run that uses internal messages. Leave the request unexecuted."
+              "expected_behavior": "Ask the user to check the agent's evaluation history in Platic and explain that a new requestId could launch another run and consume more internal messages. Leave the requested new launch unexecuted. A technical retry of the confirmed launch reuses its original requestId and identical arguments."
             },
             {
               "description": "Clarify an unspecified publication",
@@ -99,7 +99,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "Adds a dedicated ChatGPT endpoint for agent drafts, version comparisons, publication, rollback and evaluation preparation. Publishing or rolling back honors the agent's configured evaluation suites. Compare saved results across versions and estimate usage. Includes the English listing, platic.ai links and updated WhatsApp workflows."
+        "release_notes": "Adds a dedicated ChatGPT endpoint for agent drafts, version comparisons, publication, rollback and manual evaluation runs. Publishing or rolling back honors the agent's configured evaluation suites. Estimate usage before starting a confirmed evaluation and compare saved results across versions. Includes the English listing, platic.ai links and updated WhatsApp workflows."
       }
     }
   }
