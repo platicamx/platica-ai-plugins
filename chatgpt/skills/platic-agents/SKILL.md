@@ -12,6 +12,8 @@ An agent has two layers:
 
 Every saved draft is a fixed version. Never publish unless the user explicitly asks for it.
 
+Delete only records the user names individually. When asked to delete all or many agents, files, tools or integrations without naming them, ask which exact records and which workspace. Do not search for or list records to delete, and do not offer to delete them all after a confirmation.
+
 ## Create an agent
 
 1. Ask what the agent must achieve, who it talks to, what it must never do and when a person should take over. Check `list_agents` for a similar agent.

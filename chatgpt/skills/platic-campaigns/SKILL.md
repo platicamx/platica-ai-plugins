@@ -7,6 +7,8 @@ Select the workspace first, as described in `use-platica`. On WhatsApp a busines
 
 Every send costs money and reaches real people. Send only after the user explicitly approves it, and suggest a first test to their own number.
 
+Delete only records the user names individually. When asked to delete all or many campaigns, templates or audiences without naming them, ask which exact records and which workspace. Do not search for or list records to delete, and do not offer to delete them all after a confirmation.
+
 ## Templates
 
 1. Look before creating: `list_whatsapp_templates` filters by `status`, `category` and `name`; `get_whatsapp_template` shows one language variant with its text and status.

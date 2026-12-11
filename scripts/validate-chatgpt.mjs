@@ -19,8 +19,12 @@ export function validateSkills(base, served = chatgptTools) {
   for (const skill of chatgptSkills) {
     const text = readFileSync(join(base, "skills", skill, "SKILL.md"), "utf8").replaceAll("\r\n", "\n");
     assert.match(text, new RegExp(`^---\\nname: ${skill}\\ndescription: ".+"\\n---\\n`), `Skill ${skill} needs its name and a description`);
-    const missing = [...text.matchAll(toolMention)].map((match) => match[1]).filter((name) => !names.has(name));
+    const mentioned = [...text.matchAll(toolMention)].map((match) => match[1]);
+    const missing = mentioned.filter((name) => !names.has(name));
     assert.deepEqual([...new Set(missing)], [], `Skill ${skill} names tools that /mcp/chatgpt does not serve`);
+    if (skill !== "use-platica" && mentioned.some((name) => name.startsWith("delete_"))) {
+      assert(text.includes("Delete only records the user names individually."), `Skill ${skill} needs the individual-deletion rule`);
+    }
   }
 }
 

@@ -5,6 +5,8 @@ description: "Use for day-to-day work in the Platic inbox: find, read, search an
 
 Select the workspace first, as described in `use-platica`. Conversations are identified by the `id` that `list_conversations_v2` returns, never by a phone number.
 
+Delete only records the user names individually. When asked to delete all or many contacts, conversations or other records without naming them, ask which exact records and which workspace. Do not search for or list records to delete, and do not offer to delete them all after a confirmation.
+
 ## Read a conversation
 
 - `status` is what the team sees: `initiated`, `active`, `finished`, `archived` or `spam`.
@@ -62,7 +64,7 @@ To have the agent reply right away instead of waiting for the contact, the user 
 
 - Find: `search_clients` returns a `searchId` that `tag_clients`, `untag_clients` and campaign audiences reuse without copying the list.
 - `get_client`, `create_client` (updates a contact with the same phone or email), `update_client`, `add_client_note` and `list_client_notes`.
-- Moderation: `block_client`, `unblock_client`, `reset_client_strikes`. `delete_client` erases personal data and notes for good; confirm it first.
+- Moderation: `block_client`, `unblock_client`, `reset_client_strikes`. `delete_client` erases personal data and notes for good: use it only for a contact the user named, and confirm that contact first.
 
 ## Channels and web chats
 

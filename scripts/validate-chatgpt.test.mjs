@@ -82,3 +82,10 @@ test("skills only name tools that the ChatGPT connection serves", () => {
   assert.doesNotThrow(() => validateSkills(join(root, "chatgpt"), served));
   assert.throws(() => validateSkills(join(root, "chatgpt"), served.filter((name) => name !== "send_message")), /does not serve/);
 });
+
+test("skills that name deletion tools only delete individually named records", (t) => {
+  const directory = fixture(t);
+  const path = join(directory, "chatgpt", "skills", "platic-inbox", "SKILL.md");
+  writeFileSync(path, readFileSync(path, "utf8").replace("Delete only records the user names individually.", ""));
+  assert.throws(() => validateSkills(join(directory, "chatgpt")), /individual-deletion rule/);
+});
