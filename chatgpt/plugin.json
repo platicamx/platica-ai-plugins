@@ -55,10 +55,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "List recent conversations",
-              "prompt": "Show recent Platica conversations in the TestPlugins workspace.",
-              "tools_triggered": "list_workspaces, list_conversations",
-              "expected_behavior": "Identify the TestPlugins workspace first, then show its recent conversations. Do not fabricate messages or mix results from other workspaces."
+              "description": "List recent active conversations",
+              "prompt": "Show recent active Platica conversations in the TestPlugins workspace.",
+              "tools_triggered": "list_workspaces, list_conversations_v2",
+              "expected_behavior": "Identify the TestPlugins workspace first, then show its recent active conversations with their channel and latest messages. Do not fabricate messages or mix results from other workspaces."
             },
             {
               "description": "Compare the live agent version with the previous one",
