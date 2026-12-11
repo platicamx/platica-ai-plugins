@@ -17,7 +17,7 @@ export function validateChatgpt(repositoryRoot = root, catalog) {
   const manifest = json(join(base, "plugin.json"));
   const extension = manifest.extensions["com.openai"];
   const info = extension.interface;
-  assert.equal(manifest.name, "platic-apps");
+  assert.equal(manifest.name, "platic-chatgpt");
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.equal(manifest.homepage, "https://platic.ai/");
   assert.equal(manifest.author.url, manifest.homepage);
