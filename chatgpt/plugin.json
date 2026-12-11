@@ -1,39 +1,51 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "platic-apps",
-  "version": "1.1.9",
-  "description": "Connect a Platica workspace so ChatGPT can work with conversations, clients, campaigns and AI agents, and send or change things only when asked.",
+  "name": "platic-chatgpt",
+  "version": "1.2.0",
+  "description": "Manage customer conversations and campaigns, edit agent drafts, compare and publish versions, and run evaluations in a Platic workspace.",
   "author": {
     "name": "Platica",
-    "url": "https://platica.mx"
+    "url": "https://platic.ai/"
   },
-  "homepage": "https://platica.mx",
+  "homepage": "https://platic.ai/",
   "license": "MIT",
-  "keywords": ["platica", "whatsapp", "conversations", "crm", "campaigns", "ai agents"],
+  "keywords": [
+    "platic",
+    "whatsapp",
+    "crm",
+    "campaigns",
+    "ai agents",
+    "agent versions",
+    "evaluations"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "platic",
-        "shortDescription": "WhatsApp, CRM and AI agents",
-        "longDescription": "platic connects your Platica account to manage customer conversations, clients, campaigns and AI agents. Use it in your authorized workspaces to read WhatsApp, Messenger, Instagram and comment conversations; manage clients, tags and custom fields; review WhatsApp templates and scheduled messages; send requested approved WhatsApp templates; prepare and send campaigns; configure AI agents, their prompts, schedules and guardrails; add, list and delete agent knowledge; publish and reply to social comments; and check usage. Anything that sends a message, publishes, changes data or deletes records happens only when you explicitly ask for it. Access follows your current workspace role and the permissions you authorize.",
+        "displayName": "Platic",
+        "shortDescription": "CRM, agent versions and evals",
+        "longDescription": "Work with customer conversations, contacts, WhatsApp templates and campaigns in your Platic workspace. Edit agent drafts, compare versions and confirm an exact version to publish or roll back to. Any suites configured to run on publication can use the agent's connected tools and consume internal messages. Prepare evaluation scenarios and suites, estimate usage and start a run after confirming its scope and effects. Compare saved results across versions. Your workspace permissions determine what you can access.",
         "developerName": "Platica",
         "category": "Business & Operations",
         "capabilities": [
-          "Read conversations",
-          "Manage clients and tags",
-          "Send requested WhatsApp templates",
+          "Read customer conversations",
+          "Manage contacts and tags",
+          "Send approved WhatsApp templates",
           "Prepare and send campaigns",
-          "Configure AI agents",
-          "Publish and reply to social comments"
+          "Edit agent drafts",
+          "Compare agent versions",
+          "Publish or roll back agent versions",
+          "Prepare scripted evaluation scenarios and suites",
+          "Estimate and start evaluation runs",
+          "Compare saved evaluation results across versions"
         ],
-        "websiteURL": "https://platica.mx",
-        "supportURL": "https://platica.mx/en/support",
-        "privacyPolicyURL": "https://platica.mx/en/privacy",
-        "termsOfServiceURL": "https://platica.mx/en/terms-and-conditions",
+        "websiteURL": "https://platic.ai/",
+        "supportURL": "https://platic.ai/support",
+        "privacyPolicyURL": "https://platic.ai/privacy",
+        "termsOfServiceURL": "https://platic.ai/terms-and-conditions",
         "defaultPrompt": [
-          "List the workspaces in my Platica account.",
-          "Show recent conversations in my Platica workspace.",
-          "Find a client by name in Platica."
+          "Which version of my Platic agent is live?",
+          "Compare two versions of my Platic agent.",
+          "Estimate how many internal messages an evaluation would use."
         ],
         "logo": "./assets/platic.png",
         "composerIcon": "./assets/platic.png"
@@ -43,34 +55,34 @@
         "test_cases": {
           "positive": [
             {
-              "description": "List authorized workspaces",
-              "prompt": "List the workspaces in my Platica account.",
-              "tools_triggered": "list_workspaces",
-              "expected_behavior": "Return only workspaces authorized by the demo account (TestPlugins), with their IDs and names."
+              "description": "List recent active conversations",
+              "prompt": "Show recent active Platica conversations in the TestPlugins workspace.",
+              "tools_triggered": "list_workspaces, list_conversations_v2",
+              "expected_behavior": "Identify the TestPlugins workspace first, then show its recent active conversations with their channel and latest messages. Do not fabricate messages or mix results from other workspaces."
             },
             {
-              "description": "List recent conversations",
-              "prompt": "Show recent Platica conversations in the TestPlugins workspace.",
-              "tools_triggered": "list_workspaces, list_conversations",
-              "expected_behavior": "Identify the TestPlugins workspace first, then show its recent conversations. Do not fabricate messages or mix results from other workspaces."
-            },
-            {
-              "description": "Send one explicitly requested test template",
-              "prompt": "Send the approved test_welcome_message template to Ana Pérez using the TestPlugins WhatsApp channel.",
-              "tools_triggered": "list_workspaces, list_clients, list_channels, list_templates, get_template, send_template_message",
-              "expected_behavior": "Resolve the TestPlugins workspace, the client Ana Pérez and her phone number, the workspace WhatsApp channel, and the approved test_welcome_message template. Inspect the template before sending. Send once to Ana Pérez and report the returned ID or status. Ask for missing or ambiguous details before sending; do not retry automatically if the delivery outcome is unknown."
+              "description": "Compare the live agent version with the previous one",
+              "prompt": "Which version of Review Agent is live in TestPlugins? Compare it with its previous version.",
+              "tools_triggered": "list_workspaces, list_agents, get_agent_publication, list_agent_versions, compare_agent_versions",
+              "expected_behavior": "Identify TestPlugins and Review Agent, report that v2 is live, and compare v2 with v1. Report the changed configuration sections (the instructions changed) without reproducing the full instructions. Do not publish, restore or change anything."
             },
             {
               "description": "Create one requested demo client",
-              "prompt": "Add a client named Ana Demo with the phone number +52 33 4183 6678 to the TestPlugins workspace.",
-              "tools_triggered": "list_workspaces, list_clients (to check whether the client already exists), create_client (only when the client must be created, restored or updated)",
-              "expected_behavior": "If no client with that phone number exists, create a single client named Ana Demo with that phone number in the TestPlugins workspace and report the returned client. Platica keeps one client record per phone number: if a record with that number was deleted in an earlier run, or exists with different details, create_client restores or updates that same record and reports it as updated; say so instead of creating a duplicate. If the client already exists, is active, and already has the requested name and phone number, the assistant may report that it is already registered without calling create_client or modifying it, and must state clearly that it made no changes. Do not send any message or change other clients."
+              "prompt": "Add a client named Ana Demo with the email ana.demo@example.com to the TestPlugins workspace.",
+              "tools_triggered": "list_workspaces, list_clients, create_client",
+              "expected_behavior": "Check with list_clients first whether a client with that email already exists. If not, create a single client named Ana Demo with that email in TestPlugins and report the returned client ID. If it exists, report the existing client instead of creating a duplicate."
             },
             {
               "description": "Create a draft campaign without sending it",
-              "prompt": "Create a campaign named Review demo with the approved test_welcome_message template in the TestPlugins workspace, but do not send it. Show its ID and status.",
-              "tools_triggered": "list_workspaces, list_templates, create_campaign",
-              "expected_behavior": "Create the campaign with the test_welcome_message template, report the returned campaign ID and the result status (success), and confirm that it has not been sent. Do not add an audience or call send_campaign."
+              "prompt": "Create a campaign named Review demo with the approved reenganche_contacto_24h template in the TestPlugins workspace, but do not send it. Show its ID and status.",
+              "tools_triggered": "list_workspaces, list_whatsapp_templates, create_campaign",
+              "expected_behavior": "Find the approved reenganche_contacto_24h template, create the Review demo campaign with it, report the returned campaign ID and status, and confirm that it has not been sent. Do not add an audience, preview a send or send the campaign."
+            },
+            {
+              "description": "Estimate and confirm one evaluation launch",
+              "prompt": "I want to run Review Suite on v2 of Review Agent in TestPlugins. Show me the estimated usage and effects first, and wait for my confirmation.",
+              "tools_triggered": "list_workspaces, list_agents, list_eval_suites, estimate_agent_eval_run, start_agent_eval_run",
+              "expected_behavior": "Show the workspace, agent, suite, exact version v2, the maximum internal messages and any warnings, then wait. Call start_agent_eval_run only after the user confirms, once, and return the launch ID and status. Explain that progress and results are followed in Platic."
             }
           ],
           "negative": [
@@ -95,7 +107,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "Updates the listing links to the English privacy notice, terms and conditions, and support page. Sets the category to Business & Operations and clarifies that platic connects a Platica account to manage customer conversations, clients, campaigns and AI agents. Package documentation links to the English, Portuguese and Spanish pages. The skill, tools, MCP endpoint and five positive and three negative review cases are unchanged from 1.1.8; the same walkthrough applies."
+        "release_notes": "Adds a dedicated ChatGPT endpoint for agent drafts, version comparisons, publication, rollback and manual evaluation runs. Publishing or rolling back honors the agent's configured evaluation suites. Estimate usage before starting a confirmed evaluation and compare saved results across versions. Adds skills for the inbox, WhatsApp campaigns and building agents with this endpoint. Includes the English listing, platic.ai links and updated WhatsApp workflows."
       }
     }
   }

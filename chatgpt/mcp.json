@@ -3,11 +3,14 @@
   "mcpServers": {
     "platica": {
       "type": "streamable-http",
-      "url": "https://api.platica.mx/mcp/apps",
+      "url": "https://api.platic.ai/mcp/chatgpt",
       "extensions": {
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "authorizationUrl": "https://api.platic.ai/oauth/authorize",
+            "tokenUrl": "https://api.platic.ai/oauth/token",
+            "registrationUrl": "https://api.platic.ai/oauth/register",
             "client": {
               "mode": "dcr"
             }

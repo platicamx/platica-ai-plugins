@@ -1,24 +1,16 @@
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
+import { chatgptFiles, validateChatgpt } from "./validate-chatgpt.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(root, "chatgpt");
 const outDir = join(root, "dist");
 const outFile = join(outDir, "platic-chatgpt.zip");
 
+validateChatgpt(root);
 mkdirSync(outDir, { recursive: true });
-
-const files = [];
-function walk(dir) {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) walk(path);
-    else files.push(path);
-  }
-}
-walk(source);
 
 // ZIP stored with deflate, no extra dependencies. plugin.json stays at the archive root.
 const crcTable = new Uint32Array(256);
@@ -36,9 +28,9 @@ function crc32(buf) {
 const locals = [];
 const centrals = [];
 let offset = 0;
-for (const path of files) {
-  const data = readFileSync(path);
-  const name = Buffer.from(relative(source, path).split("\\").join("/"), "utf8");
+for (const entry of chatgptFiles) {
+  const data = readFileSync(join(source, entry));
+  const name = Buffer.from(entry, "utf8");
   const crc = crc32(data);
   const compressed = deflateRawSync(data);
   const local = Buffer.alloc(30);
@@ -81,8 +73,8 @@ const end = Buffer.alloc(22);
 end.writeUInt32LE(0x06054b50, 0);
 end.writeUInt16LE(0, 4);
 end.writeUInt16LE(0, 6);
-end.writeUInt16LE(files.length, 8);
-end.writeUInt16LE(files.length, 10);
+end.writeUInt16LE(chatgptFiles.length, 8);
+end.writeUInt16LE(chatgptFiles.length, 10);
 end.writeUInt32LE(centralBuf.length, 12);
 end.writeUInt32LE(centralStart, 16);
 end.writeUInt16LE(0, 20);
