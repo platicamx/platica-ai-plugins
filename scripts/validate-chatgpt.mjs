@@ -46,7 +46,17 @@ export function validateChatgpt(repositoryRoot = root, catalog) {
       platica: {
         type: "streamable-http",
         url: endpoints.chatgpt,
-        extensions: { "com.openai": { auth: { type: "oauth", client: { mode: "dcr" } } } },
+        extensions: {
+          "com.openai": {
+            auth: {
+              type: "oauth",
+              authorizationUrl: new URL("/oauth/authorize", endpoints.chatgpt).href,
+              tokenUrl: new URL("/oauth/token", endpoints.chatgpt).href,
+              registrationUrl: new URL("/oauth/register", endpoints.chatgpt).href,
+              client: { mode: "dcr" },
+            },
+          },
+        },
       },
     },
   }, "ChatGPT requires the dedicated remote endpoint and OAuth DCR");
