@@ -107,7 +107,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "Adds a dedicated ChatGPT endpoint for agent drafts, version comparisons, publication, rollback and manual evaluation runs. Publishing or rolling back honors the agent's configured evaluation suites. Estimate usage before starting a confirmed evaluation and compare saved results across versions. Includes the English listing, platic.ai links and updated WhatsApp workflows."
+        "release_notes": "Adds a dedicated ChatGPT endpoint for agent drafts, version comparisons, publication, rollback and manual evaluation runs. Publishing or rolling back honors the agent's configured evaluation suites. Estimate usage before starting a confirmed evaluation and compare saved results across versions. Adds skills for the inbox, WhatsApp campaigns and building agents with this endpoint. Includes the English listing, platic.ai links and updated WhatsApp workflows."
       }
     }
   }

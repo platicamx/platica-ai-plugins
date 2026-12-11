@@ -5,9 +5,24 @@ import { fileURLToPath } from "node:url";
 import { endpoints, validateOnboardingSkill, validatePackageFiles } from "./package-files.mjs";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const chatgptSkills = ["use-platica", "platic-inbox", "platic-campaigns", "platic-agents"];
 export const chatgptFiles = [
-  "plugin.json", "mcp.json", "skills/use-platica/SKILL.md", "assets/platic.png", "LICENSE",
+  "plugin.json", "mcp.json", ...chatgptSkills.map((name) => `skills/${name}/SKILL.md`), "assets/platic.png", "LICENSE",
 ];
+// Tools served by /mcp/chatgpt. Refresh it from tools/list when the catalog changes.
+const chatgptTools = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "chatgpt-tools.json"), "utf8"));
+const toolMention = /`((?:list|get|create|update|delete|send|set|add|remove|patch|pause|resume|publish|rollback|restore|start|estimate|compare|validate|archive|finish|reopen|search|count|connect|disconnect|cancel|assign|select|test|verify|bind|unbind|clone|enable|install|copy|block|unblock|reset|tag|untag|schedule|reschedule|clear|reply|moderate|wait|query|run|sync|rotate|revoke|reprocess|suggest|preview|accept|close|open|export)_[a-z0-9_]+)`/g;
+
+/** Every skill names only tools this connection serves, so ChatGPT is never told to call one it cannot see. */
+export function validateSkills(base, served = chatgptTools) {
+  const names = new Set(served);
+  for (const skill of chatgptSkills) {
+    const text = readFileSync(join(base, "skills", skill, "SKILL.md"), "utf8").replaceAll("\r\n", "\n");
+    assert.match(text, new RegExp(`^---\\nname: ${skill}\\ndescription: ".+"\\n---\\n`), `Skill ${skill} needs its name and a description`);
+    const missing = [...text.matchAll(toolMention)].map((match) => match[1]).filter((name) => !names.has(name));
+    assert.deepEqual([...new Set(missing)], [], `Skill ${skill} names tools that /mcp/chatgpt does not serve`);
+  }
+}
 
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 
@@ -39,6 +54,7 @@ export function validateChatgpt(repositoryRoot = root, catalog) {
   assert(readFileSync(join(base, "LICENSE")).equals(readFileSync(join(repositoryRoot, "LICENSE"))));
   assert.equal(extension.onboardingSkill, "./skills/use-platica/SKILL.md");
   validateOnboardingSkill(base, endpoints.chatgpt);
+  validateSkills(base);
 
   assert.deepEqual(json(join(base, "mcp.json")), {
     $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",

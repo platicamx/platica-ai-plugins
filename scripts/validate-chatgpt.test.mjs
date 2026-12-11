@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { root, validateChatgpt } from "./validate-chatgpt.mjs";
+import { root, validateChatgpt, validateSkills } from "./validate-chatgpt.mjs";
 
 function fixture(t) {
   const parent = realpathSync(tmpdir());
@@ -75,4 +75,10 @@ test("the 230-tool candidate snapshot covers manual launch and omits deferred ev
   for (const name of ["list_agent_eval_runs", "get_agent_eval_run", "cancel_agent_eval_run"]) {
     assert.throws(() => validateChatgpt(root, { tools: [...tools.slice(0, -1), { name }] }), /Deferred evaluation tool/);
   }
+});
+
+test("skills only name tools that the ChatGPT connection serves", () => {
+  const served = JSON.parse(readFileSync(join(root, "scripts", "chatgpt-tools.json"), "utf8"));
+  assert.doesNotThrow(() => validateSkills(join(root, "chatgpt"), served));
+  assert.throws(() => validateSkills(join(root, "chatgpt"), served.filter((name) => name !== "send_message")), /does not serve/);
 });
