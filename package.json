@@ -2,10 +2,13 @@
   "name": "platica-ai-plugins",
   "private": true,
   "scripts": {
+    "validate:chatgpt": "node scripts/validate-chatgpt.mjs",
+    "test:chatgpt": "node --test scripts/validate-chatgpt.test.mjs",
     "zip:chatgpt": "node scripts/zip-chatgpt.mjs",
     "validate:cursor": "node scripts/validate-cursor.mjs",
     "test:cursor": "node --test scripts/validate-cursor.test.mjs",
     "install:cursor": "node scripts/install-cursor.mjs",
-    "validate:directories": "node scripts/validate-directories.mjs"
+    "validate:directories": "node scripts/validate-directories.mjs",
+    "test:directories": "node --test scripts/validate-directory-profiles.test.mjs"
   }
 }

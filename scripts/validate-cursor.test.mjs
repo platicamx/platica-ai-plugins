@@ -17,7 +17,7 @@ function fixture(t) {
   const files = [
     ...packageFiles.map((name) => `cursor/${name}`),
     ".cursor-plugin/marketplace.json", "LICENSE",
-    "chatgpt/skills/use-platica/SKILL.md", "chatgpt/assets/platic.png",
+    "chatgpt/assets/platic.png",
   ];
   for (const name of files) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
@@ -55,10 +55,10 @@ test("an extra private setup file cannot enter the package", (t) => {
   assert.throws(() => validateCursor(dir), /Unexpected or missing package file/);
 });
 
-test("safety instruction drift across platforms is rejected", (t) => {
+test("the onboarding skill must point to Cursor's own endpoint", (t) => {
   const dir = fixture(t);
   writeFileSync(join(dir, "cursor/skills/use-platica/SKILL.md"), "---\nname: use-platica\ndescription: A test skill\n---\nChanged instructions.\n");
-  assert.throws(() => validateCursor(dir), /instructions synchronized/);
+  assert.throws(() => validateCursor(dir), /MCP endpoint/);
 });
 
 test("unverified platform drafts cannot appear in the Cursor catalog", (t) => {

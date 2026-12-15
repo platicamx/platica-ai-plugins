@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { directoryEndpoint, validateOnboardingSkill, validatePackageFiles } from "./package-files.mjs";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const cursorRoot = join(root, "cursor");
@@ -16,18 +17,7 @@ const json = (path) => JSON.parse(text(path));
 export function validateCursor(repositoryRoot = root) {
   const root = resolve(repositoryRoot);
   const cursorRoot = join(root, "cursor");
-  const found = [];
-  function walk(dir) {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      const stat = lstatSync(path);
-      assert(!stat.isSymbolicLink(), "Package must not contain symlinks");
-      if (stat.isDirectory()) walk(path);
-      else { assert(stat.isFile(), "Expected regular file"); found.push(relative(cursorRoot, path).replaceAll("\\", "/")); }
-    }
-  }
-  walk(cursorRoot);
-  assert.deepEqual(found.sort(), [...packageFiles].sort(), "Unexpected or missing package file");
+  validatePackageFiles(cursorRoot, packageFiles);
   function packagePath(value) {
     assert(typeof value === "string" && !isAbsolute(value) && !value.split(/[\\/]/).includes(".."), "Invalid component path");
     const path = realpathSync(join(cursorRoot, value));
@@ -41,18 +31,17 @@ export function validateCursor(repositoryRoot = root) {
   assert(manifest.description && manifest.author?.name);
   assert.equal(manifest.license, "MIT");
   assert.equal(manifest.repository, "https://github.com/platicamx/platica-ai-plugins");
-  assert.equal(manifest.homepage, "https://platica.mx");
+  assert.equal(manifest.homepage, manifest.version === "1.1.9" ? "https://platica.mx" : "https://platic.ai/");
   assert.equal(manifest.skills, "skills/");
   assert.equal(manifest.mcpServers, "mcp.json");
   packagePath(manifest.skills);
   const mcp = json(packagePath(manifest.mcpServers));
-  assert.deepEqual(mcp, { mcpServers: { platica: { url: "https://api.platica.mx/mcp/apps" } } }, "Only the hosted MCP URL belongs in this config; no headers, tokens, commands, or environment");
+  const endpoint = directoryEndpoint("cursor", manifest.version);
+  assert.deepEqual(mcp, { mcpServers: { platica: { url: endpoint } } }, "Only the hosted MCP URL belongs in this config; no headers, tokens, commands, or environment");
   const catalog = json(join(root, ".cursor-plugin/marketplace.json"));
   assert(catalog.name && catalog.owner?.name);
   assert.deepEqual(catalog.plugins, [{ name: "platic", source: "cursor" }], "Catalog must expose only the Cursor package");
-  const skill = text(join(cursorRoot, "skills/use-platica/SKILL.md"));
-  assert.match(skill, /^---\nname: use-platica\ndescription: .+\n---\n/);
-  assert.equal(skill, text(join(root, "chatgpt/skills/use-platica/SKILL.md")), "Keep platform safety and tool instructions synchronized");
+  validateOnboardingSkill(cursorRoot, endpoint);
   assert.equal(text(join(cursorRoot, "LICENSE")), text(join(root, "LICENSE")));
   const png = readFileSync(packagePath(manifest.logo));
   assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");

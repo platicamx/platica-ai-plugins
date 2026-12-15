@@ -1,18 +1,25 @@
 {
   "name": "platic",
-  "displayName": "platic",
-  "version": "1.1.9",
-  "description": "Work in your Platica account from Claude: WhatsApp and social conversations, clients, templates, campaigns, AI agents, public comments and usage. Sends, changes and deletions happen only when you explicitly ask.",
+  "displayName": "Platic",
+  "version": "1.2.0",
+  "description": "Work with conversations, contacts, campaigns, service cases and agent drafts in your authorized Platic workspaces from Claude.",
   "author": {
-    "name": "Platica",
-    "url": "https://platica.mx"
+    "name": "Platic",
+    "url": "https://platic.ai/"
   },
-  "homepage": "https://platica.mx",
-  "privacyPolicyUrl": "https://platica.mx/en/privacy",
-  "termsOfServiceUrl": "https://platica.mx/en/terms-and-conditions",
-  "supportUrl": "https://platica.mx/en/support",
-  "documentationUrl": "https://docs.platica.mx/mcp/bienvenida",
+  "homepage": "https://platic.ai/",
+  "privacyPolicyUrl": "https://platic.ai/privacy",
+  "termsOfServiceUrl": "https://platic.ai/terms-and-conditions",
+  "supportUrl": "https://platic.ai/support",
+  "documentationUrl": "https://docs.platic.ai/mcp",
   "repository": "https://github.com/platicamx/platica-ai-plugins",
   "license": "MIT",
-  "keywords": ["platica", "whatsapp", "conversations", "clients", "campaigns", "ai agents"]
+  "keywords": [
+    "platic",
+    "whatsapp",
+    "conversations",
+    "clients",
+    "campaigns",
+    "ai agents"
+  ]
 }

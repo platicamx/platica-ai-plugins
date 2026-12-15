@@ -1,14 +1,19 @@
 {
   "name": "platic",
-  "version": "1.1.9",
-  "description": "Platica for Grok Build via the hosted Platica MCP server at api.platica.mx. Work with WhatsApp and social conversations, clients, templates, campaigns, AI agents, public comments and usage. Sign in with your Platica account on first connect; sends, changes and deletions happen only when you explicitly ask.",
+  "version": "1.2.0",
+  "description": "Connect Grok Build to Platic with OAuth to find conversations, manage customer support and campaigns, and work with agent versions.",
   "author": {
-    "name": "Platica",
-    "url": "https://platica.mx"
+    "name": "Platic",
+    "url": "https://platic.ai/"
   },
-  "homepage": "https://platica.mx",
+  "homepage": "https://platic.ai/",
   "repository": "https://github.com/platicamx/platica-ai-plugins",
   "license": "MIT",
-  "keywords": ["platica", "platic", "platica whatsapp", "platica crm", "platica agents"],
+  "keywords": [
+    "platic",
+    "platic crm",
+    "platic agents",
+    "platic campaigns"
+  ],
   "logo": "assets/platic.png"
 }

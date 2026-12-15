@@ -1,47 +1,30 @@
-# platic for Claude
+# Platic for Claude
 
-Connect your Platica account to work in your authorized workspaces from Claude:
+Work with conversations, contacts, campaigns, service cases and agent drafts in your authorized Platic workspaces from Claude. The package includes the `use-platica` skill and connects through the hosted MCP endpoint at `https://api.platic.ai/mcp/claude`. Each user signs in with their own Platic account and chooses the workspaces to share. Their workspace role and OAuth grant govern each action.
 
-- read WhatsApp, Messenger, Instagram and comment conversations;
-- manage clients, tags and custom fields;
-- review WhatsApp templates and scheduled messages, and send approved templates you request;
-- prepare and send campaigns;
-- configure AI agents: prompts, schedules, guardrails and knowledge;
-- publish and reply to social comments;
-- check usage.
+## Try it locally
 
-The directory profile does not expose generic messages, agent execution/delegation, custom tool discovery/connections, webhook administration, moderation, private replies, knowledge updates/reprocessing or search/export. Use the Platica dashboard for those operations.
+From the repository root, start Claude Code with this package and connect its remote MCP server through the OAuth prompt.
 
-Anything that sends a message, publishes, changes data or deletes records happens only when you explicitly ask for it. Access follows your existing workspace role.
+```sh
+claude --plugin-dir ./claude
+```
 
-## What this plugin contains and connects to
-
-- **`use-platica` skill**: instructions for Claude on choosing the workspace, resolving channels and templates, and confirming sensitive actions.
-- **Platica MCP server**: a remote server at `https://api.platica.mx/mcp/apps`. It is the only network endpoint the plugin uses. The plugin runs no local code, hooks or scripts.
-
-Each user signs in with OAuth on first connect. The plugin contains no API keys or tokens, and no tool asks for one. Credentials for external services, such as custom API tools or third-party MCP servers, are configured in the Platica dashboard; those tools are not part of this plugin.
+The Claude connector directory also accepts a hosted server. Use the profile URL above when configuring the remote connector. [Claude Code plugin guide](https://code.claude.com/docs/en/plugins)
 
 ## Examples
 
-- List the workspaces in my Platica account.
-- Show recent conversations in my Platica workspace.
-- Find a client named Ana in my Platica workspace.
-- Which WhatsApp templates are approved in my Platica workspace?
-- Create a draft campaign with the approved test template, without sending it.
+- List the Platic workspaces I can access.
+- Show recent conversations in my support workspace.
+- Show the required items in my support agent's draft template checklist.
+- Preview the audience, message and cost for my draft campaign.
 
-Sending requires an explicit request identifying the channel, recipient, approved template, and any parameters. Listing or drafting does not authorize a send. A queued response does not confirm delivery.
+The client discovers available tools after it connects. Sending a message requires an eligible channel and an authorized recipient. Review the exact audience, content and timing before a send. A queue response means the service accepted the request for processing.
 
 ## Data and support
 
-Tools exchange the data needed for each request with `api.platica.mx`, which may include workspace IDs, names, phone numbers and message content. The plugin adds no separate data store; Platica handles account data under its privacy policy.
+Workspace calls go to `api.platic.ai` and can exchange the business contact details, conversation content and record identifiers needed for the requested task. Sign in through Platic's OAuth interface. Configure external service credentials in Platic.
 
-- [Setup and MCP documentation](https://docs.platica.mx/mcp/bienvenida)
-- [Package issues](https://github.com/platicamx/platica-ai-plugins/issues)
+[Setup documentation](https://docs.platic.ai/mcp) · [Privacy](https://platic.ai/privacy) · [Terms](https://platic.ai/terms-and-conditions) · [Support](https://platic.ai/support) · [Package issues](https://github.com/platicamx/platica-ai-plugins/issues)
 
-| Language | Privacy | Terms | Support |
-| --- | --- | --- | --- |
-| English | [Privacy notice](https://platica.mx/en/privacy) | [Terms and conditions](https://platica.mx/en/terms-and-conditions) | [Support](https://platica.mx/en/support) |
-| Português | [Aviso de privacidade](https://platica.mx/pt/privacidade) | [Termos e condições](https://platica.mx/pt/termos-e-condicoes) | [Suporte](https://platica.mx/pt/suporte) |
-| Español | [Aviso de privacidad](https://platica.mx/privacidad) | [Términos y condiciones](https://platica.mx/terminos-y-condiciones) | [Soporte](https://platica.mx/soporte) |
-
-Source is licensed under [MIT](LICENSE). Platica retains rights to its name and brand assets.
+Platica retains rights to its name and brand assets. [MIT license](LICENSE)

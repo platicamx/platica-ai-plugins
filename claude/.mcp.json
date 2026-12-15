@@ -2,7 +2,7 @@
   "mcpServers": {
     "platica": {
       "type": "http",
-      "url": "https://api.platica.mx/mcp/apps"
+      "url": "https://api.platic.ai/mcp/claude"
     }
   }
 }

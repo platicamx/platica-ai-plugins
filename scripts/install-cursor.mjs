@@ -25,4 +25,4 @@ for (const name of packageFiles) {
   copyFileSync(join(cursorRoot, name), target);
 }
 console.log(`Installed local package at ${destination}`);
-console.log("Reload Cursor, inspect Customize, then connect the intended Platica demo account through OAuth.");
+console.log("Reload Cursor, open Customize, then connect your Platic account through OAuth.");
