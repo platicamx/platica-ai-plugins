@@ -84,6 +84,7 @@ export function validateChatgpt(repositoryRoot = root, catalog) {
   const review = extension.review;
   assert(!Object.hasOwn(review, "test_credentials") && !Object.hasOwn(review, "reviewer_instructions"),
     "Reviewer access belongs in the private submission form");
+  assert(URL.parse(review.demo_recording_url ?? "")?.protocol === "https:", "Reviewers need an HTTPS link to the demo recording");
   assert(extension.publication.release_notes.trim());
   const { positive, negative } = review.test_cases;
   assert.equal(positive.length, 5, "Expected five positive review cases");
@@ -115,7 +116,7 @@ export function validateChatgpt(repositoryRoot = root, catalog) {
     }
     assert(!available.has("get_whatsapp_template_analytics"), "Template analytics can enable insights on the connected Meta account");
     assert.equal(available.size, tools.length, "Duplicate tool name in tools/list");
-    assert.equal(available.size, 230, "Expected 230 tools in the ChatGPT 1.2.0 candidate catalog");
+    assert.equal(available.size, chatgptTools.length, `Expected ${chatgptTools.length} tools in the ChatGPT 1.2.0 candidate catalog`);
   }
 }
 
